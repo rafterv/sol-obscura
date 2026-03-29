@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="UTF-8">
+<title>Sol Obscura — SOHO EIT 195Å</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400&family=Space+Grotesk:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --color-bg:         #0A1A1F;
+    --color-solar-gold: #FFB81F;
+    --color-pale-gold:  #FDDC91;
+    --color-divider:    #656343;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: transparent;
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-start;
+    overflow: hidden;
+    padding: 24px;
+  }
+
+  .widget {
+    background: rgba(10, 26, 31, 0.95);
+    border: 1px solid var(--color-divider);
+    border-radius: 10px;
+    padding: 16px;
+    text-align: center;
+    width: 544px;
+  }
+
+  .instrument {
+    font-family: 'Poppins', sans-serif;
+    font-weight: 400;
+    font-size: 13px;
+    color: var(--color-solar-gold);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+    line-height: 1.4;
+  }
+
+  .description {
+    font-family: 'Poppins', sans-serif;
+    font-weight: 300;
+    font-size: 11px;
+    color: var(--color-pale-gold);
+    letter-spacing: 0.08em;
+    margin-bottom: 12px;
+    line-height: 1.4;
+  }
+
+  .soho-image {
+    width: 512px;
+    height: 512px;
+    object-fit: cover;
+    display: block;
+    margin: 0 auto;
+    border: 1px solid var(--color-divider);
+    border-radius: 4px;
+  }
+
+  .science {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 10px;
+    color: var(--color-pale-gold);
+    opacity: 0.7;
+    margin-top: 10px;
+    letter-spacing: 0.04em;
+    line-height: 1.5;
+  }
+
+  .timestamp {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 9px;
+    color: var(--color-pale-gold);
+    opacity: 0.5;
+    margin-top: 6px;
+    letter-spacing: 0.04em;
+  }
+
+  @keyframes lang-fade {
+    0%, 26%  { opacity: 1; }
+    33%, 94% { opacity: 0; }
+    100%     { opacity: 1; }
+  }
+
+  .lang-cycle {
+    position: relative;
+    display: block;
+    min-height: 1.6em;
+  }
+
+  .lang-cycle span {
+    position: absolute;
+    left: 0;
+    right: 0;
+    opacity: 0;
+    animation: lang-fade 30s infinite;
+  }
+
+  .lang-cycle span:nth-child(1) { animation-delay: 0s; }
+  .lang-cycle span:nth-child(2) { animation-delay: 10s; }
+  .lang-cycle span:nth-child(3) { animation-delay: 20s; }
+</style>
+</head>
+<body>
+<div class="widget">
+  <div class="instrument">SOHO · EIT 195Å</div>
+  <div class="description">
+    <div class="lang-cycle">
+      <span>Corona calenta</span>
+      <span>Corona caliente</span>
+      <span>Hot corona</span>
+    </div>
+  </div>
+
+  <img class="soho-image" id="sohoImg" src="" alt="SOHO EIT 195 Angstrom">
+
+  <div class="science">
+    <div class="lang-cycle">
+      <span>Plasma a 1,5 milions de graus</span>
+      <span>Plasma a 1,5 millones de grados</span>
+      <span>Plasma at 1.5 million degrees</span>
+    </div>
+  </div>
+  <div class="timestamp" id="sohoTime">
+    <div class="lang-cycle">
+      <span>Carregant…</span>
+      <span>Cargando…</span>
+      <span>Loading…</span>
+    </div>
+  </div>
+</div>
+
+<script>
+  const IMAGE_URL = 'https://soho.nascom.nasa.gov/data/realtime/eit_195/512/latest.jpg';
+  const REFRESH_MS = 21600000;
+
+  function langCycleHTML(ca, es, en) {
+    return '<div class="lang-cycle">' +
+      '<span>' + ca + '</span>' +
+      '<span>' + es + '</span>' +
+      '<span>' + en + '</span></div>';
+  }
+
+  function refresh() {
+    const url = IMAGE_URL + '?t=' + Date.now();
+    const tmp = new Image();
+
+    tmp.onload = function () {
+      document.getElementById('sohoImg').src = this.src;
+      const time = new Date().toLocaleTimeString('es-ES', {
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+      document.getElementById('sohoTime').innerHTML = langCycleHTML(
+        'Actualitzat — ' + time,
+        'Actualizado — ' + time,
+        'Updated — ' + time
+      );
+    };
+
+    tmp.onerror = function () {
+      document.getElementById('sohoTime').innerHTML = langCycleHTML(
+        'SOHO no disponible',
+        'SOHO no disponible',
+        'SOHO unavailable'
+      );
+    };
+
+    tmp.src = url;
+  }
+
+  refresh();
+  setInterval(refresh, REFRESH_MS);
+</script>
+</body>
+</html>
