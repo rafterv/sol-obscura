@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="UTF-8">
+<title>Sol Obscura — Vent Solar</title>
+<link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@300;400&family=Space+Grotesk:wght@400;500&family=Poppins:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --color-bg:         #0A1A1F;
+    --color-solar-gold: #FFB81F;
+    --color-pale-gold:  #FDDC91;
+    --color-corona:     #E05C00;
+    --color-panel:      #1A4A4F;
+    --color-text:       #FCF7F7;
+    --color-divider:    #656343;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--color-bg);
+    color: var(--color-text);
+    font-family: 'Poppins', sans-serif;
+    font-weight: 300;
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  .panel {
+    background: var(--color-panel);
+    border: 1px solid var(--color-divider);
+    border-radius: 12px;
+    padding: 40px 56px;
+    text-align: center;
+    min-width: 420px;
+  }
+
+  .label {
+    font-family: 'Poppins', sans-serif;
+    font-weight: 300;
+    font-size: 16px;
+    color: var(--color-pale-gold);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    line-height: 1.6;
+  }
+
+  .value {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 500;
+    font-size: 96px;
+    color: var(--color-solar-gold);
+    line-height: 1;
+    transition: color 0.8s ease;
+  }
+
+  .value.alert { color: var(--color-corona); }
+
+  .unit {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 400;
+    font-size: 28px;
+    color: var(--color-pale-gold);
+    margin-top: 4px;
+  }
+
+  .interpretation {
+    font-family: 'Poppins', sans-serif;
+    font-weight: 300;
+    font-size: 14px;
+    color: var(--color-text);
+    margin-top: 20px;
+    line-height: 1.7;
+    opacity: 0.85;
+    font-style: italic;
+  }
+
+  .divider {
+    border: none;
+    border-top: 1px solid var(--color-divider);
+    margin: 24px 0;
+  }
+
+  .secondary-row {
+    display: flex;
+    justify-content: space-around;
+    gap: 32px;
+    margin-top: 8px;
+  }
+
+  .secondary-item { text-align: center; }
+
+  .secondary-label {
+    font-family: 'Poppins', sans-serif;
+    font-weight: 300;
+    font-size: 12px;
+    color: var(--color-pale-gold);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    opacity: 0.75;
+    line-height: 1.6;
+  }
+
+  .secondary-value {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 400;
+    font-size: 32px;
+    color: var(--color-text);
+    margin-top: 2px;
+  }
+
+  .timestamp {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 12px;
+    color: var(--color-divider);
+    margin-top: 20px;
+    letter-spacing: 0.05em;
+  }
+</style>
+</head>
+<body>
+<div class="panel">
+  <div class="label">
+    Vent solar / Viento solar / Solar Wind
+  </div>
+  <div class="value" id="speed">—</div>
+  <div class="unit">km/s</div>
+  <div class="interpretation" id="interp">Carregant / Cargando / Loading…</div>
+  <hr class="divider">
+  <div class="secondary-row">
+    <div class="secondary-item">
+      <div class="secondary-label">Densitat<br>Densidad<br>Density</div>
+      <div class="secondary-value" id="density">—</div>
+      <div class="secondary-label">p/cm³</div>
+    </div>
+    <div class="secondary-item">
+      <div class="secondary-label">Temperatura<br>Temperatura<br>Temperature</div>
+      <div class="secondary-value" id="temp">—</div>
+      <div class="secondary-label">×10³ K</div>
+    </div>
+  </div>
+  <div class="timestamp" id="timestamp"></div>
+</div>
+
+<script>
+  const SOLAR_WIND_URL = 'https://services.swpc.noaa.gov/products/solar-wind/plasma-1-day.json';
+
+  function interpretSpeed(speed) {
+    if (speed < 350) return "Vent solar tranquil / Viento solar tranquilo / Quiet solar wind";
+    if (speed < 500) return "El Sol llança partícules a " + speed + " km/s / El Sol lanza partículas a " + speed + " km/s / The Sun is throwing particles at " + speed + " km/s";
+    if (speed < 700) return "Vent solar elevat, possible aurora / Viento solar elevado, posible aurora / Elevated solar wind — aurora possible";
+    return "Tempesta solar activa / Tormenta solar activa / Active solar storm";
+  }
+
+  async function fetchData() {
+    try {
+      const res  = await fetch(SOLAR_WIND_URL);
+      const data = await res.json();
+      const latest  = data[data.length - 1];
+      const density = parseFloat(latest[1]);
+      const speed   = Math.round(parseFloat(latest[2]));
+      const temp    = Math.round(parseFloat(latest[3]) / 1000);
+      const time    = latest[0];
+
+      const speedEl = document.getElementById('speed');
+      speedEl.textContent = speed;
+      speedEl.classList.toggle('alert', speed >= 700);
+
+      document.getElementById('density').textContent = density.toFixed(1);
+      document.getElementById('temp').textContent    = temp;
+      document.getElementById('interp').textContent  = interpretSpeed(speed);
+      document.getElementById('timestamp').textContent =
+        "Actualitzat / Actualizado / Updated: " + time + " UTC";
+    } catch(e) {
+      document.getElementById('speed').textContent  = "—";
+      document.getElementById('interp').textContent = "Error de connexió / Error de conexión / Connection error";
+    }
+  }
+
+  fetchData();
+  setInterval(fetchData, 60000);
+</script>
+</body>
+</html>

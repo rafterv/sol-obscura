@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="UTF-8">
+<title>Sol Obscura — Compte Enrere</title>
+<link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@300;400&family=Space+Grotesk:wght@400;500&family=Poppins:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --color-bg:         #0A1A1F;
+    --color-solar-gold: #FFB81F;
+    --color-pale-gold:  #FDDC91;
+    --color-corona:     #E05C00;
+    --color-panel:      #1A4A4F;
+    --color-text:       #FCF7F7;
+    --color-divider:    #656343;
+    --color-void:       #050508;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: transparent;
+    color: var(--color-text);
+    font-family: 'Poppins', sans-serif;
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    align-items: flex-start;
+    justify-content: flex-end;
+    overflow: hidden;
+    padding: 24px;
+  }
+
+  .widget {
+    background: rgba(10, 26, 31, 0.88);
+    border: 1px solid var(--color-divider);
+    border-radius: 10px;
+    padding: 20px 28px;
+    text-align: center;
+    min-width: 260px;
+    backdrop-filter: blur(4px);
+  }
+
+  .label {
+    font-family: 'Poppins', sans-serif;
+    font-weight: 300;
+    font-size: 11px;
+    color: var(--color-pale-gold);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+    line-height: 1.7;
+  }
+
+  .countdown {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 500;
+    font-size: 52px;
+    color: var(--color-solar-gold);
+    line-height: 1;
+    letter-spacing: 0.02em;
+    transition: color 0.8s ease;
+  }
+
+  .countdown.imminent { color: var(--color-corona); }
+  .countdown.now      { color: #ffffff; }
+
+  .unit-row {
+    display: flex;
+    justify-content: center;
+    gap: 0;
+    margin-top: 4px;
+  }
+
+  .unit-cell {
+    font-family: 'Poppins', sans-serif;
+    font-weight: 300;
+    font-size: 10px;
+    color: var(--color-pale-gold);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    opacity: 0.7;
+    width: 52px;
+    text-align: center;
+  }
+
+  .divider {
+    border: none;
+    border-top: 1px solid var(--color-divider);
+    margin: 14px 0;
+    opacity: 0.5;
+  }
+
+  .elapsed {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 400;
+    font-size: 11px;
+    color: var(--color-pale-gold);
+    opacity: 0.65;
+    line-height: 1.6;
+  }
+
+  .totality-time {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 11px;
+    color: var(--color-divider);
+    margin-top: 10px;
+    letter-spacing: 0.05em;
+  }
+
+  .post-totality {
+    font-family: 'Poppins', sans-serif;
+    font-weight: 300;
+    font-size: 13px;
+    color: var(--color-pale-gold);
+    font-style: italic;
+    line-height: 1.6;
+    padding: 8px 0;
+  }
+</style>
+</head>
+<body>
+<div class="widget" id="widget">
+  <div class="label">
+    Falten / Faltan / Time to<br>
+    <strong style="font-weight:400;color:var(--color-solar-gold)">TOTALITAT</strong>
+  </div>
+  <div class="countdown" id="countdown">--:--:--</div>
+  <div class="unit-row">
+    <div class="unit-cell" id="u-d">dies/días</div>
+    <div class="unit-cell" id="u-h">h</div>
+    <div class="unit-cell" id="u-m">min</div>
+    <div class="unit-cell" id="u-s">s</div>
+  </div>
+  <hr class="divider">
+  <div class="elapsed" id="elapsed"></div>
+  <div class="totality-time">Totalitat: 20:29:51 CEST · 12 Ago 2026</div>
+</div>
+
+<script>
+  // Totality: 2026-08-12 18:29:51 UTC (= 20:29:51 CEST)
+	const TOTALITY = new Date(Date.UTC(2026, 7, 12, 18, 29, 51));
+	const TOTALITY_END = new Date(TOTALITY.getTime() + 91000);
+
+  function pad(n, len) { return String(Math.floor(n)).padStart(len || 2, '0'); }
+
+  function formatElapsed(ms) {
+    const totalS = Math.floor(ms / 1000);
+    const d = Math.floor(totalS / 86400);
+    const h = Math.floor((totalS % 86400) / 3600);
+    const m = Math.floor((totalS % 3600) / 60);
+    const parts = [];
+    if (d > 0) parts.push(d + (d === 1 ? ' dia/día/day' : ' dies/días/days'));
+    if (h > 0) parts.push(h + 'h');
+    if (m > 0) parts.push(m + 'min');
+    return parts.join(' ');
+  }
+
+  function tick() {
+    const now  = new Date();
+    const diff = TOTALITY - now;
+    const cdEl = document.getElementById('countdown');
+
+    // POST TOTALITY
+    if (now >= TOTALITY_END) {
+      document.getElementById('widget').innerHTML =
+        '<div class="label">Saros 126</div>' +
+        '<div class="post-totality">Ha passat / Ha pasado / Totality has passed<br>' +
+        'Proper eclipsi total des d\'Espanya:<br>2027 (nord d\'Àfrica)</div>' +
+        '<div class="totality-time">Totalitat: 20:29:51 CEST · 12 Ago 2026</div>';
+      return;
+    }
+
+    // DURING TOTALITY
+    if (diff <= 0 && now < TOTALITY_END) {
+      const elapsed = now - TOTALITY;
+      const sElapsed = Math.floor(elapsed / 1000);
+      const remaining = 91 - sElapsed;
+      cdEl.textContent = '00:' + pad(remaining);
+      cdEl.className = 'countdown now';
+      document.getElementById('u-d').textContent = '';
+      document.getElementById('u-h').textContent = '';
+      document.getElementById('u-m').textContent = '';
+      document.getElementById('u-s').textContent = 's restants';
+      document.getElementById('elapsed').textContent =
+        'TOTALITAT EN CURS / TOTALITY NOW';
+      return;
+    }
+
+    // COUNTDOWN
+    const totalS = Math.floor(diff / 1000);
+    const d = Math.floor(totalS / 86400);
+    const h = Math.floor((totalS % 86400) / 3600);
+    const m = Math.floor((totalS % 3600) / 60);
+    const s = totalS % 60;
+
+    if (d > 0) {
+      cdEl.textContent = d + 'd ' + pad(h) + ':' + pad(m) + ':' + pad(s);
+      document.getElementById('u-d').textContent = 'dies/días/days';
+      document.getElementById('u-h').textContent = 'h';
+      document.getElementById('u-m').textContent = 'min';
+      document.getElementById('u-s').textContent = 's';
+    } else {
+      cdEl.textContent = pad(h) + ':' + pad(m) + ':' + pad(s);
+      document.getElementById('u-d').textContent = '';
+      document.getElementById('u-h').textContent = 'h';
+      document.getElementById('u-m').textContent = 'min';
+      document.getElementById('u-s').textContent = 's';
+    }
+
+    // Colour shift inside 1 hour
+    cdEl.className = 'countdown' + (diff < 3600000 ? ' imminent' : '');
+
+    // Elapsed since event start (Aug 10 00:00 CEST = Aug 9 22:00 UTC)
+    const EVENT_START = new Date('2026-08-09T22:00:00Z');
+    const elapsedMs = now - EVENT_START;
+    if (elapsedMs > 0) {
+      document.getElementById('elapsed').textContent =
+        'Han passat / Han pasado / Elapsed: ' + formatElapsed(elapsedMs);
+    } else {
+      document.getElementById('elapsed').textContent =
+        'Obertura / Apertura / Opens: 10 Ago 2026';
+    }
+  }
+
+  tick();
+  setInterval(tick, 1000);
+</script>
+</body>
+</html>
