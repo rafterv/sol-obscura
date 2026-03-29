@@ -27,7 +27,7 @@
   }
 
   .widget {
-    background: rgba(10, 26, 31, 0.88);
+    background: rgba(10, 26, 31, 0.95);
     border: 1px solid var(--color-divider);
     border-radius: 10px;
     padding: 12px;
@@ -59,22 +59,65 @@
   .sublabel {
     font-family: 'Space Grotesk', sans-serif;
     font-size: 10px;
-    color: var(--color-divider);
+    color: var(--color-pale-gold);
+    opacity: 0.65;
     margin-top: 8px;
     letter-spacing: 0.05em;
   }
+
+  @keyframes lang-fade {
+    0%, 26%  { opacity: 1; }
+    33%, 94% { opacity: 0; }
+    100%     { opacity: 1; }
+  }
+
+  .lang-cycle {
+    position: relative;
+    display: block;
+    min-height: 1.6em;
+  }
+
+  .lang-cycle span {
+    position: absolute;
+    left: 0;
+    right: 0;
+    opacity: 0;
+    animation: lang-fade 30s infinite;
+  }
+
+  .lang-cycle span:nth-child(1) { animation-delay: 0s; }
+  .lang-cycle span:nth-child(2) { animation-delay: 10s; }
+  .lang-cycle span:nth-child(3) { animation-delay: 20s; }
 </style>
 </head>
 <body>
 <div class="widget">
-  <div class="label">Sol en viu / Sol en vivo / Live Sun<br>
+  <div class="label">
+    <div class="lang-cycle" style="min-height:1.2em;">
+      <span>Sol en viu</span>
+      <span>Sol en vivo</span>
+      <span>Live Sun</span>
+    </div>
     <span style="color:var(--color-solar-gold)">AIA 171Å — Corona</span>
   </div>
   <img class="sun-image" id="sdoImg" src="" alt="SDO Solar Image">
-  <div class="sublabel" id="sdoTime">Carregant / Loading…</div>
+  <div class="sublabel" id="sdoTime">
+    <div class="lang-cycle">
+      <span>Carregant…</span>
+      <span>Cargando…</span>
+      <span>Loading…</span>
+    </div>
+  </div>
 </div>
 
 <script>
+  function langCycleHTML(ca, es, en) {
+    return '<div class="lang-cycle">' +
+      '<span>' + ca + '</span>' +
+      '<span>' + es + '</span>' +
+      '<span>' + en + '</span></div>';
+  }
+
   function refresh() {
     const url = 'https://soho.nascom.nasa.gov/data/realtime/eit_284/512/latest.jpg?cb=' + Date.now();
     const tmp = new Image();
@@ -84,7 +127,11 @@
         'NASA SDO · AIA 171Å · ' + new Date().toUTCString().slice(17, 22) + ' UTC';
     };
     tmp.onerror = function() {
-      document.getElementById('sdoTime').textContent = 'SDO no disponible / Unavailable';
+      document.getElementById('sdoTime').innerHTML = langCycleHTML(
+        'SDO no disponible',
+        'SDO no disponible',
+        'SDO unavailable'
+      );
     };
     tmp.src = url;
   }

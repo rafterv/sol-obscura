@@ -10,6 +10,7 @@
     --color-solar-gold: #FFB81F;
     --color-pale-gold:  #FDDC91;
     --color-corona:     #E05C00;
+    --color-corona-bright: #FF7A2F;
     --color-panel:      #1A4A4F;
     --color-text:       #FCF7F7;
     --color-divider:    #656343;
@@ -18,7 +19,7 @@
   * { margin: 0; padding: 0; box-sizing: border-box; }
 
   body {
-    background: var(--color-bg);
+    background: transparent;
     color: var(--color-text);
     font-family: 'Poppins', sans-serif;
     font-weight: 300;
@@ -31,7 +32,7 @@
   }
 
   .panel {
-    background: var(--color-panel);
+    background: rgba(10, 26, 31, 0.95);
     border: 1px solid var(--color-divider);
     border-radius: 12px;
     padding: 40px 56px;
@@ -59,14 +60,38 @@
     transition: color 0.8s ease;
   }
 
-  .value.alert { color: var(--color-corona); }
+  .value.alert { color: var(--color-corona-bright); }
+
+  .speed-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .classification {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 500;
+    font-size: 30px;
+    color: var(--color-pale-gold);
+    margin-top: 6px;
+    transition: opacity 0.8s ease;
+  }
+
+  .classification .lang-cycle {
+    min-height: 1.2em;
+  }
+
+  .classification.hidden {
+    opacity: 0;
+    pointer-events: none;
+  }
 
   .unit {
     font-family: 'Space Grotesk', sans-serif;
     font-weight: 400;
     font-size: 28px;
     color: var(--color-pale-gold);
-    margin-top: 4px;
   }
 
   .interpretation {
@@ -117,29 +142,79 @@
   .timestamp {
     font-family: 'Space Grotesk', sans-serif;
     font-size: 12px;
-    color: var(--color-divider);
+    color: var(--color-pale-gold);
+    opacity: 0.65;
     margin-top: 20px;
     letter-spacing: 0.05em;
   }
+
+  @keyframes lang-fade {
+    0%, 26%  { opacity: 1; }
+    33%, 94% { opacity: 0; }
+    100%     { opacity: 1; }
+  }
+
+  .lang-cycle {
+    position: relative;
+    display: block;
+    min-height: 1.6em;
+  }
+
+  .lang-cycle span {
+    position: absolute;
+    left: 0;
+    right: 0;
+    opacity: 0;
+    animation: lang-fade 30s infinite;
+  }
+
+  .lang-cycle span:nth-child(1) { animation-delay: 0s; }
+  .lang-cycle span:nth-child(2) { animation-delay: 10s; }
+  .lang-cycle span:nth-child(3) { animation-delay: 20s; }
 </style>
 </head>
 <body>
 <div class="panel">
   <div class="label">
-    Vent solar / Viento solar / Solar Wind
+    <div class="lang-cycle" style="min-height:1.4em;">
+      <span>Vent solar</span>
+      <span>Viento solar</span>
+      <span>Solar Wind</span>
+    </div>
   </div>
-  <div class="value" id="speed">—</div>
-  <div class="unit">km/s</div>
-  <div class="interpretation" id="interp">Carregant / Cargando / Loading…</div>
+  <div class="speed-row">
+    <div class="value" id="speed">—</div>
+    <div class="unit">km/s</div>
+  </div>
+  <div class="classification" id="classification"></div>
+  <div class="interpretation" id="interp">
+    <div class="lang-cycle">
+      <span>Carregant…</span>
+      <span>Cargando…</span>
+      <span>Loading…</span>
+    </div>
+  </div>
   <hr class="divider">
   <div class="secondary-row">
     <div class="secondary-item">
-      <div class="secondary-label">Densitat<br>Densidad<br>Density</div>
+      <div class="secondary-label">
+        <div class="lang-cycle" style="min-height:1.4em;">
+          <span>Densitat</span>
+          <span>Densidad</span>
+          <span>Density</span>
+        </div>
+      </div>
       <div class="secondary-value" id="density">—</div>
       <div class="secondary-label">p/cm³</div>
     </div>
     <div class="secondary-item">
-      <div class="secondary-label">Temperatura<br>Temperatura<br>Temperature</div>
+      <div class="secondary-label">
+        <div class="lang-cycle" style="min-height:1.4em;">
+          <span>Temperatura</span>
+          <span>Temperatura</span>
+          <span>Temperature</span>
+        </div>
+      </div>
       <div class="secondary-value" id="temp">—</div>
       <div class="secondary-label">×10³ K</div>
     </div>
@@ -150,11 +225,42 @@
 <script>
   const SOLAR_WIND_URL = 'https://services.swpc.noaa.gov/products/solar-wind/plasma-1-day.json';
 
-  function interpretSpeed(speed) {
-    if (speed < 350) return "Vent solar tranquil / Viento solar tranquilo / Quiet solar wind";
-    if (speed < 500) return "El Sol llança partícules a " + speed + " km/s / El Sol lanza partículas a " + speed + " km/s / The Sun is throwing particles at " + speed + " km/s";
-    if (speed < 700) return "Vent solar elevat, possible aurora / Viento solar elevado, posible aurora / Elevated solar wind — aurora possible";
-    return "Tempesta solar activa / Tormenta solar activa / Active solar storm";
+  function langCycleHTML(ca, es, en) {
+    return '<div class="lang-cycle">' +
+      '<span>' + ca + '</span>' +
+      '<span>' + es + '</span>' +
+      '<span>' + en + '</span></div>';
+  }
+
+  function classifySpeed(speed) {
+    if (speed < 350)  return { ca: 'Calmat',  es: 'Tranquilo', en: 'Calm' };
+    if (speed <= 550) return { ca: 'Normal',  es: 'Normal',    en: 'Normal' };
+    return              { ca: 'Elevat',  es: 'Elevado',   en: 'High' };
+  }
+
+  function interpretSpeed(speed, lang) {
+    const texts = {
+      ca: [
+        'Vent solar tranquil',
+        'El Sol llança partícules a ' + speed + ' km/s',
+        'Vent solar elevat, possible aurora',
+        'Tempesta solar activa'
+      ],
+      es: [
+        'Viento solar tranquilo',
+        'El Sol lanza partículas a ' + speed + ' km/s',
+        'Viento solar elevado, posible aurora',
+        'Tormenta solar activa'
+      ],
+      en: [
+        'Quiet solar wind',
+        'The Sun is throwing particles at ' + speed + ' km/s',
+        'Elevated solar wind — aurora possible',
+        'Active solar storm'
+      ]
+    };
+    const i = speed < 350 ? 0 : speed < 500 ? 1 : speed < 700 ? 2 : 3;
+    return texts[lang][i];
   }
 
   async function fetchData() {
@@ -171,14 +277,31 @@
       speedEl.textContent = speed;
       speedEl.classList.toggle('alert', speed >= 700);
 
+      const classEl = document.getElementById('classification');
+      const cls = classifySpeed(speed);
+      classEl.innerHTML = langCycleHTML(cls.ca, cls.es, cls.en);
+      classEl.classList.toggle('hidden', speed >= 700);
+
       document.getElementById('density').textContent = density.toFixed(1);
       document.getElementById('temp').textContent    = temp;
-      document.getElementById('interp').textContent  = interpretSpeed(speed);
-      document.getElementById('timestamp').textContent =
-        "Actualitzat / Actualizado / Updated: " + time + " UTC";
+      document.getElementById('interp').innerHTML    = langCycleHTML(
+        interpretSpeed(speed, 'ca'),
+        interpretSpeed(speed, 'es'),
+        interpretSpeed(speed, 'en')
+      );
+      document.getElementById('timestamp').innerHTML = langCycleHTML(
+        'Actualitzat: ' + time + ' UTC',
+        'Actualizado: ' + time + ' UTC',
+        'Updated: ' + time + ' UTC'
+      );
     } catch(e) {
-      document.getElementById('speed').textContent  = "—";
-      document.getElementById('interp').textContent = "Error de connexió / Error de conexión / Connection error";
+      document.getElementById('speed').textContent = '—';
+      document.getElementById('classification').innerHTML = '';
+      document.getElementById('interp').innerHTML  = langCycleHTML(
+        'Error de connexió',
+        'Error de conexión',
+        'Connection error'
+      );
     }
   }
 

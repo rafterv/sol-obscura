@@ -32,7 +32,7 @@
   }
 
   .widget {
-    background: rgba(10, 26, 31, 0.88);
+    background: rgba(10, 26, 31, 0.95);
     border: 1px solid var(--color-divider);
     border-radius: 10px;
     padding: 20px 28px;
@@ -103,7 +103,8 @@
   .totality-time {
     font-family: 'Space Grotesk', sans-serif;
     font-size: 11px;
-    color: var(--color-divider);
+    color: var(--color-pale-gold);
+    opacity: 0.65;
     margin-top: 10px;
     letter-spacing: 0.05em;
   }
@@ -117,24 +118,62 @@
     line-height: 1.6;
     padding: 8px 0;
   }
+
+  @keyframes lang-fade {
+    0%, 26%  { opacity: 1; }
+    33%, 94% { opacity: 0; }
+    100%     { opacity: 1; }
+  }
+
+  .lang-cycle {
+    position: relative;
+    display: block;
+    min-height: 1.6em;
+  }
+
+  .lang-cycle span {
+    position: absolute;
+    left: 0;
+    right: 0;
+    opacity: 0;
+    animation: lang-fade 30s infinite;
+  }
+
+  .lang-cycle span:nth-child(1) { animation-delay: 0s; }
+  .lang-cycle span:nth-child(2) { animation-delay: 10s; }
+  .lang-cycle span:nth-child(3) { animation-delay: 20s; }
 </style>
 </head>
 <body>
 <div class="widget" id="widget">
   <div class="label">
-    Falten / Faltan / Time to<br>
-    <strong style="font-weight:400;color:var(--color-solar-gold)">TOTALITAT</strong>
+    <div class="lang-cycle" style="min-height:1.4em;">
+      <span>Falten</span>
+      <span>Faltan</span>
+      <span>Time to</span>
+    </div>
+    <div class="lang-cycle" style="min-height:1.4em;font-weight:400;color:var(--color-solar-gold);">
+      <span>TOTALITAT</span>
+      <span>TOTALIDAD</span>
+      <span>TOTALITY</span>
+    </div>
   </div>
   <div class="countdown" id="countdown">--:--:--</div>
   <div class="unit-row">
-    <div class="unit-cell" id="u-d">dies/días</div>
+    <div class="unit-cell" id="u-d"></div>
     <div class="unit-cell" id="u-h">h</div>
     <div class="unit-cell" id="u-m">min</div>
     <div class="unit-cell" id="u-s">s</div>
   </div>
   <hr class="divider">
   <div class="elapsed" id="elapsed"></div>
-  <div class="totality-time">Totalitat: 20:29:51 CEST · 12 Ago 2026</div>
+  <div class="totality-time">
+    <div class="lang-cycle" style="min-height:1.4em;">
+      <span>Totalitat: 20:29:51 CEST · 12 Ago 2026</span>
+      <span>Totalidad: 20:29:51 CEST · 12 Ago 2026</span>
+      <span>Totality: 20:29:51 CEST · 12 Ago 2026</span>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -144,13 +183,21 @@
 
   function pad(n, len) { return String(Math.floor(n)).padStart(len || 2, '0'); }
 
-  function formatElapsed(ms) {
+  function langCycleHTML(ca, es, en) {
+    return '<div class="lang-cycle">' +
+      '<span>' + ca + '</span>' +
+      '<span>' + es + '</span>' +
+      '<span>' + en + '</span></div>';
+  }
+
+  function formatElapsed(ms, lang) {
     const totalS = Math.floor(ms / 1000);
     const d = Math.floor(totalS / 86400);
     const h = Math.floor((totalS % 86400) / 3600);
     const m = Math.floor((totalS % 3600) / 60);
+    const dayWords = { ca: ['dia', 'dies'], es: ['día', 'días'], en: ['day', 'days'] };
     const parts = [];
-    if (d > 0) parts.push(d + (d === 1 ? ' dia/día/day' : ' dies/días/days'));
+    if (d > 0) parts.push(d + ' ' + (d === 1 ? dayWords[lang][0] : dayWords[lang][1]));
     if (h > 0) parts.push(h + 'h');
     if (m > 0) parts.push(m + 'min');
     return parts.join(' ');
@@ -165,9 +212,16 @@
     if (now >= TOTALITY_END) {
       document.getElementById('widget').innerHTML =
         '<div class="label">Saros 126</div>' +
-        '<div class="post-totality">Ha passat / Ha pasado / Totality has passed<br>' +
+        '<div class="post-totality">' +
+          langCycleHTML('Ha passat', 'Ha pasado', 'Totality has passed') +
         'Proper eclipsi total des d\'Espanya:<br>2027 (nord d\'Àfrica)</div>' +
-        '<div class="totality-time">Totalitat: 20:29:51 CEST · 12 Ago 2026</div>';
+        '<div class="totality-time">' +
+          langCycleHTML(
+            'Totalitat: 20:29:51 CEST · 12 Ago 2026',
+            'Totalidad: 20:29:51 CEST · 12 Ago 2026',
+            'Totality: 20:29:51 CEST · 12 Ago 2026'
+          ) +
+        '</div>';
       return;
     }
 
@@ -178,12 +232,19 @@
       const remaining = 91 - sElapsed;
       cdEl.textContent = '00:' + pad(remaining);
       cdEl.className = 'countdown now';
-      document.getElementById('u-d').textContent = '';
+      document.getElementById('u-d').innerHTML = '';
       document.getElementById('u-h').textContent = '';
       document.getElementById('u-m').textContent = '';
-      document.getElementById('u-s').textContent = 's restants';
-      document.getElementById('elapsed').textContent =
-        'TOTALITAT EN CURS / TOTALITY NOW';
+      document.getElementById('u-s').textContent = 's';
+      const elEl = document.getElementById('elapsed');
+      if (elEl.dataset.key !== 'totality') {
+        elEl.dataset.key = 'totality';
+        elEl.innerHTML = langCycleHTML(
+          'TOTALITAT EN CURS',
+          'TOTALIDAD EN CURSO',
+          'TOTALITY NOW'
+        );
+      }
       return;
     }
 
@@ -194,32 +255,51 @@
     const m = Math.floor((totalS % 3600) / 60);
     const s = totalS % 60;
 
+    const udEl = document.getElementById('u-d');
+
     if (d > 0) {
       cdEl.textContent = d + 'd ' + pad(h) + ':' + pad(m) + ':' + pad(s);
-      document.getElementById('u-d').textContent = 'dies/días/days';
-      document.getElementById('u-h').textContent = 'h';
-      document.getElementById('u-m').textContent = 'min';
-      document.getElementById('u-s').textContent = 's';
+      if (udEl.dataset.key !== 'days') {
+        udEl.dataset.key = 'days';
+        udEl.innerHTML = langCycleHTML('dies', 'días', 'days');
+      }
     } else {
       cdEl.textContent = pad(h) + ':' + pad(m) + ':' + pad(s);
-      document.getElementById('u-d').textContent = '';
-      document.getElementById('u-h').textContent = 'h';
-      document.getElementById('u-m').textContent = 'min';
-      document.getElementById('u-s').textContent = 's';
+      if (udEl.dataset.key !== 'empty') {
+        udEl.dataset.key = 'empty';
+        udEl.innerHTML = '';
+      }
     }
 
-    // Colour shift inside 1 hour
+    document.getElementById('u-h').textContent = 'h';
+    document.getElementById('u-m').textContent = 'min';
+    document.getElementById('u-s').textContent = 's';
+
     cdEl.className = 'countdown' + (diff < 3600000 ? ' imminent' : '');
 
-    // Elapsed since event start (Aug 10 00:00 CEST = Aug 9 22:00 UTC)
     const EVENT_START = new Date('2026-08-09T22:00:00Z');
     const elapsedMs = now - EVENT_START;
+    const elEl = document.getElementById('elapsed');
+
     if (elapsedMs > 0) {
-      document.getElementById('elapsed').textContent =
-        'Han passat / Han pasado / Elapsed: ' + formatElapsed(elapsedMs);
+      const eKey = 'elapsed-' + Math.floor(elapsedMs / 60000);
+      if (elEl.dataset.key !== eKey) {
+        elEl.dataset.key = eKey;
+        elEl.innerHTML = langCycleHTML(
+          'Han passat: ' + formatElapsed(elapsedMs, 'ca'),
+          'Han pasado: ' + formatElapsed(elapsedMs, 'es'),
+          'Elapsed: ' + formatElapsed(elapsedMs, 'en')
+        );
+      }
     } else {
-      document.getElementById('elapsed').textContent =
-        'Obertura / Apertura / Opens: 10 Ago 2026';
+      if (elEl.dataset.key !== 'pre') {
+        elEl.dataset.key = 'pre';
+        elEl.innerHTML = langCycleHTML(
+          'Obertura: 10 Ago 2026',
+          'Apertura: 10 Ago 2026',
+          'Opens: 10 Aug 2026'
+        );
+      }
     }
   }
 
