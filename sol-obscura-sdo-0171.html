@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="UTF-8">
+<title>Sol Obscura — SDO</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400&family=Space+Grotesk:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --color-bg:        #0A1A1F;
+    --color-solar-gold:#FFB81F;
+    --color-pale-gold: #FDDC91;
+    --color-divider:   #656343;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: transparent;
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-start;
+    overflow: hidden;
+    padding: 24px;
+  }
+
+  .widget {
+    background: rgba(10, 26, 31, 0.95);
+    border: 1px solid var(--color-divider);
+    border-radius: 10px;
+    padding: 20px 28px;
+    text-align: center;
+    width:300px;
+  }
+
+  .label {
+    font-family: 'Poppins', sans-serif;
+    font-weight: 300;
+    font-size: 10px;
+    color: var(--color-pale-gold);
+    letter-spacing: 0.10em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    line-height: 1.6;
+  }
+
+  .sun-link {
+    display: block;
+    width: 196px;
+    height: 196px;
+    border-radius: 50%;
+    margin: 0 auto;
+    position: relative;
+    overflow: hidden;
+    border: 1px solid var(--color-divider);
+    transition: border-color 200ms ease, box-shadow 200ms ease;
+    cursor: pointer;
+    text-decoration: none;
+  }
+
+  .sun-link:hover,
+  .sun-link:focus-visible {
+    border-color: var(--color-solar-gold);
+    box-shadow: 0 0 12px rgba(255, 184, 31, 0.35);
+    outline: none;
+  }
+
+  .sun-link::after {
+    content: '↗';
+    position: absolute;
+    top: 8px;
+    right: 10px;
+    font-size: 13px;
+    color: var(--color-solar-gold);
+    opacity: 0;
+    transition: opacity 200ms ease;
+    pointer-events: none;
+  }
+
+  .sun-link:hover::after,
+  .sun-link:focus-visible::after {
+    opacity: 1;
+  }
+
+  .sun-video {
+    width: 196px;
+    height: 196px;
+    object-fit: cover;
+    display: block;
+    border-radius: 50%;
+  }
+
+  .sublabel {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 10px;
+    color: var(--color-pale-gold);
+    opacity: 0.65;
+    margin-top: 8px;
+    letter-spacing: 0.05em;
+  }
+
+  @keyframes lang-fade {
+    0%, 26%  { opacity: 1; }
+    33%, 94% { opacity: 0; }
+    100%     { opacity: 1; }
+  }
+
+  .lang-cycle {
+    position: relative;
+    display: block;
+    min-height: 1.6em;
+  }
+
+  .lang-cycle span {
+    position: absolute;
+    left: 0; right: 0;
+    opacity: 0;
+    animation: lang-fade 30s infinite;
+  }
+
+  .lang-cycle span:nth-child(1) { animation-delay: 0s; }
+  .lang-cycle span:nth-child(2) { animation-delay: 10s; }
+  .lang-cycle span:nth-child(3) { animation-delay: 20s; }
+</style>
+</head>
+<body>
+<div class="widget">
+  <div class="label">
+    <div class="lang-cycle" style="min-height:1.2em;">
+      <span>Sol en viu</span>
+      <span>Sol en vivo</span>
+      <span>Live Sun</span>
+    </div>
+    <span style="color:var(--color-solar-gold)">AIA 171Å — Corona</span>
+  </div>
+
+  <a class="sun-link"
+     href="https://sdo.gsfc.nasa.gov/data/latest48.php?q=0171"
+     target="_blank"
+     rel="noopener noreferrer"
+     aria-label="View latest 48 hours of SDO AIA 171Å imagery on NASA">
+    <video class="sun-video"
+           id="sdoVideo"
+           autoplay
+           loop
+           muted
+           playsinline
+           poster="https://sdo.gsfc.nasa.gov/assets/img/latest/latest_512_0171.jpg">
+      <source src="https://sdo.gsfc.nasa.gov/assets/img/latest/mpeg/latest_512_0171.mp4" type="video/mp4">
+    </video>
+  </a>
+
+  <div class="sublabel" id="sdoTime">NASA SDO · AIA 171Å · 48hr timelapse</div>
+</div>
+
+<script>
+  // Reload the video source once per hour so it picks up the latest 48hr file
+  setInterval(function() {
+    var v = document.getElementById('sdoVideo');
+    var src = v.querySelector('source');
+    var base = 'https://sdo.gsfc.nasa.gov/assets/img/latest/mpeg/latest_512_0171.mp4';
+    src.src = base + '?cb=' + Date.now();
+    v.load();
+    v.play();
+  }, 60 * 60 * 1000);
+</script>
+</body>
+</html>
