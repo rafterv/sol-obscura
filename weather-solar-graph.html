@@ -1,0 +1,265 @@
+<!-- Sol Obscura · Solar Irradiance Graph · OBS Browser Source · 1920×1080 -->
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="UTF-8">
+<title>Sol Obscura — Grafica Solar</title>
+<link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@300;400&family=Space+Grotesk:wght@400;500&family=Poppins:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --color-bg:         #0A1A1F;
+    --color-solar-gold: #FFB81F;
+    --color-pale-gold:  #FDDC91;
+    --color-text:       #FCF7F7;
+    --color-divider:    #656343;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    width: 100vw;
+    height: 100vh;
+    background: transparent;
+    color: var(--color-text);
+    font-family: 'Poppins', sans-serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  .panel {
+    width: 980px;
+    padding: 20px 28px 24px;
+    background: rgba(10, 26, 31, 0.95);
+    border: 1px solid var(--color-divider);
+    border-radius: 12px;
+  }
+
+  .title {
+    font-size: 16px;
+    font-weight: 300;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-pale-gold);
+    min-height: 1.6em;
+  }
+
+  .value-row {
+    margin-top: 6px;
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+  }
+
+  .value {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 82px;
+    font-weight: 500;
+    line-height: 1;
+    color: var(--color-solar-gold);
+  }
+
+  .unit {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 24px;
+    color: var(--color-pale-gold);
+    opacity: 0.85;
+  }
+
+  .chart-wrap {
+    margin-top: 16px;
+    border: 1px solid var(--color-divider);
+    border-radius: 8px;
+    padding: 10px;
+  }
+
+  canvas {
+    width: 100%;
+    height: 300px;
+    display: block;
+  }
+
+  .footer {
+    margin-top: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    min-height: 1.6em;
+    font-size: 12px;
+    color: var(--color-pale-gold);
+    opacity: 0.72;
+  }
+
+  .label {
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  @keyframes lang-fade {
+    0%, 26% { opacity: 1; }
+    33%, 94% { opacity: 0; }
+    100% { opacity: 1; }
+  }
+
+  .lang-cycle {
+    position: relative;
+    display: block;
+    min-height: 1.4em;
+  }
+
+  .lang-cycle span {
+    position: absolute;
+    left: 0;
+    right: 0;
+    opacity: 0;
+    animation: lang-fade 30s infinite;
+  }
+
+  .lang-cycle span:nth-child(1) { animation-delay: 0s; }
+  .lang-cycle span:nth-child(2) { animation-delay: 10s; }
+  .lang-cycle span:nth-child(3) { animation-delay: 20s; }
+</style>
+</head>
+<body>
+<div class="panel">
+  <div class="title">
+    <div class="lang-cycle">
+      <span>Radiacio solar en viu</span>
+      <span>Radiacion solar en vivo</span>
+      <span>Live solar irradiance</span>
+    </div>
+  </div>
+  <div class="value-row">
+    <div class="value" id="solarValue">—</div>
+    <div class="unit">W/m2</div>
+  </div>
+  <div class="chart-wrap">
+    <canvas id="solarChart" width="940" height="300"></canvas>
+  </div>
+  <div class="footer">
+    <div class="label">
+      <div class="lang-cycle">
+        <span>Historic recent (aprox. 20 min)</span>
+        <span>Historico reciente (aprox. 20 min)</span>
+        <span>Recent history (about 20 min)</span>
+      </div>
+    </div>
+    <div id="updatedText"></div>
+  </div>
+</div>
+
+<script>
+  const LIVEDATA_URL = 'http://127.0.0.1:8787/weather';
+  const POLL_MS = 8000;
+  const MAX_POINTS = 150;
+  const MIN_Y_MAX = 1000;
+  const history = [];
+
+  function langCycleHTML(ca, es, en) {
+    return '<div class="lang-cycle"><span>' + ca + '</span><span>' + es + '</span><span>' + en + '</span></div>';
+  }
+
+  function parseLeadingNumber(input) {
+    const text = String(input || '');
+    const match = text.match(/-?\d+(\.\d+)?/);
+    return match ? parseFloat(match[0]) : null;
+  }
+
+  function getCommonValue(data, id) {
+    const list = Array.isArray(data.common_list) ? data.common_list : [];
+    const row = list.find((item) => item.id === id);
+    return row ? parseLeadingNumber(row.val) : null;
+  }
+
+  function drawChart() {
+    const canvas = document.getElementById('solarChart');
+    const context = canvas.getContext('2d');
+    const w = canvas.width;
+    const h = canvas.height;
+    const padding = 28;
+
+    context.clearRect(0, 0, w, h);
+    context.strokeStyle = 'rgba(101, 99, 67, 0.5)';
+    context.lineWidth = 1;
+
+    context.beginPath();
+    context.moveTo(padding, h - padding);
+    context.lineTo(w - padding, h - padding);
+    context.lineTo(w - padding, padding);
+    context.stroke();
+
+    if (history.length < 2) {
+      return;
+    }
+
+    const values = history.map((point) => point.value);
+    const yMax = Math.max(MIN_Y_MAX, Math.ceil(Math.max(...values) * 1.1));
+    const chartW = w - padding * 2;
+    const chartH = h - padding * 2;
+
+    context.strokeStyle = '#FFB81F';
+    context.lineWidth = 2.5;
+    context.beginPath();
+
+    history.forEach((point, index) => {
+      const x = padding + (index / (history.length - 1)) * chartW;
+      const y = h - padding - (point.value / yMax) * chartH;
+      if (index === 0) {
+        context.moveTo(x, y);
+      } else {
+        context.lineTo(x, y);
+      }
+    });
+    context.stroke();
+
+    context.fillStyle = '#FDDC91';
+    context.globalAlpha = 0.7;
+    context.font = '12px Space Grotesk, sans-serif';
+    context.fillText('0', 8, h - padding + 5);
+    context.fillText(String(yMax), 8, padding + 5);
+    context.globalAlpha = 1;
+  }
+
+  function pushSample(value) {
+    history.push({ timestamp: Date.now(), value: Math.max(0, value) });
+    if (history.length > MAX_POINTS) {
+      history.shift();
+    }
+  }
+
+  function renderUnavailable() {
+    document.getElementById('solarValue').textContent = '—';
+  }
+
+  async function updatePanel() {
+    try {
+      const response = await fetch(LIVEDATA_URL, { cache: 'no-store' });
+      if (!response.ok) {
+        throw new Error('Request failed');
+      }
+
+      const data = await response.json();
+      const solar = getCommonValue(data, '0x15');
+      const now = new Date().toLocaleTimeString('en-GB', { hour12: false });
+
+      if (solar === null) {
+        renderUnavailable();
+      } else {
+        document.getElementById('solarValue').textContent = Math.round(solar);
+        pushSample(solar);
+      }
+
+      document.getElementById('updatedText').textContent = 'Actualitzat / Actualizado / Updated: ' + now;
+      drawChart();
+    } catch (error) {
+      renderUnavailable();
+    }
+  }
+
+  updatePanel();
+  setInterval(updatePanel, POLL_MS);
+</script>
+</body>
+</html>

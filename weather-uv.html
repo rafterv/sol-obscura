@@ -1,0 +1,199 @@
+<!-- Sol Obscura · UV Index Panel · OBS Browser Source · 1920×1080 -->
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="UTF-8">
+<title>Sol Obscura — Index UV</title>
+<link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@300;400&family=Space+Grotesk:wght@400;500&family=Poppins:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --color-bg:            #0A1A1F;
+    --color-solar-gold:    #FFB81F;
+    --color-pale-gold:     #FDDC91;
+    --color-corona-bright: #FF7A2F;
+    --color-text:          #FCF7F7;
+    --color-divider:       #656343;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    width: 100vw;
+    height: 100vh;
+    background: transparent;
+    color: var(--color-text);
+    font-family: 'Poppins', sans-serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  .panel {
+    width: 560px;
+    padding: 20px 28px;
+    background: rgba(10, 26, 31, 0.95);
+    border: 1px solid var(--color-divider);
+    border-radius: 12px;
+    text-align: center;
+  }
+
+  .label {
+    font-size: 14px;
+    font-weight: 300;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-pale-gold);
+    line-height: 1.6;
+  }
+
+  .value {
+    margin-top: 6px;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 96px;
+    font-weight: 500;
+    line-height: 1;
+    color: var(--color-solar-gold);
+  }
+
+  .band {
+    margin-top: 10px;
+    min-height: 1.6em;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 30px;
+    color: var(--color-pale-gold);
+  }
+
+  .band.alert {
+    color: var(--color-corona-bright);
+  }
+
+  .timestamp {
+    margin-top: 14px;
+    min-height: 1.6em;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 12px;
+    color: var(--color-pale-gold);
+    opacity: 0.65;
+  }
+
+  @keyframes lang-fade {
+    0%, 26% { opacity: 1; }
+    33%, 94% { opacity: 0; }
+    100% { opacity: 1; }
+  }
+
+  .lang-cycle {
+    position: relative;
+    display: block;
+    min-height: 1.4em;
+  }
+
+  .lang-cycle span {
+    position: absolute;
+    left: 0;
+    right: 0;
+    opacity: 0;
+    animation: lang-fade 30s infinite;
+  }
+
+  .lang-cycle span:nth-child(1) { animation-delay: 0s; }
+  .lang-cycle span:nth-child(2) { animation-delay: 10s; }
+  .lang-cycle span:nth-child(3) { animation-delay: 20s; }
+</style>
+</head>
+<body>
+<div class="panel">
+  <div class="label">
+    <div class="lang-cycle">
+      <span>Index UV</span>
+      <span>Indice UV</span>
+      <span>UV index</span>
+    </div>
+  </div>
+  <div class="value" id="uvValue">—</div>
+  <div class="band" id="uvBand"></div>
+  <div class="timestamp" id="updatedText"></div>
+</div>
+
+<script>
+  const LIVEDATA_URL = 'http://127.0.0.1:8787/weather';
+  const POLL_MS = 8000;
+
+  function langCycleHTML(ca, es, en) {
+    return '<div class="lang-cycle"><span>' + ca + '</span><span>' + es + '</span><span>' + en + '</span></div>';
+  }
+
+  function setLangCycle(id, key, ca, es, en) {
+    const element = document.getElementById(id);
+    if (element.dataset.key !== key) {
+      element.dataset.key = key;
+      element.innerHTML = langCycleHTML(ca, es, en);
+    }
+  }
+
+  function parseLeadingNumber(input) {
+    const text = String(input || '');
+    const match = text.match(/-?\d+(\.\d+)?/);
+    return match ? parseFloat(match[0]) : null;
+  }
+
+  function getCommonValue(data, id) {
+    const list = Array.isArray(data.common_list) ? data.common_list : [];
+    const row = list.find((item) => item.id === id);
+    return row ? parseLeadingNumber(row.val) : null;
+  }
+
+  function uvBand(index) {
+    if (index <= 2) return { ca: 'Baix', es: 'Bajo', en: 'Low' };
+    if (index <= 5) return { ca: 'Moderat', es: 'Moderado', en: 'Moderate' };
+    if (index <= 7) return { ca: 'Alt', es: 'Alto', en: 'High' };
+    if (index <= 10) return { ca: 'Molt alt', es: 'Muy alto', en: 'Very high' };
+    return { ca: 'Extrem', es: 'Extremo', en: 'Extreme' };
+  }
+
+  function renderUnavailable() {
+    document.getElementById('uvValue').textContent = '—';
+    const bandElement = document.getElementById('uvBand');
+    bandElement.classList.remove('alert');
+    setLangCycle(
+      'uvBand',
+      'unavailable',
+      'Dades no disponibles',
+      'Datos no disponibles',
+      'Data unavailable'
+    );
+  }
+
+  async function updatePanel() {
+    try {
+      const response = await fetch(LIVEDATA_URL, { cache: 'no-store' });
+      if (!response.ok) {
+        throw new Error('Request failed');
+      }
+
+      const data = await response.json();
+      const uv = getCommonValue(data, '0x17');
+      const now = new Date().toLocaleTimeString('en-GB', { hour12: false });
+
+      if (uv === null) {
+        renderUnavailable();
+      } else {
+        document.getElementById('uvValue').textContent = uv.toFixed(1);
+        const band = uvBand(uv);
+        const bandElement = document.getElementById('uvBand');
+        bandElement.classList.toggle('alert', uv >= 8);
+        setLangCycle('uvBand', band.en, band.ca, band.es, band.en);
+      }
+
+      document.getElementById('updatedText').textContent = 'Actualitzat / Actualizado / Updated: ' + now;
+    } catch (error) {
+      renderUnavailable();
+    }
+  }
+
+  updatePanel();
+  setInterval(updatePanel, POLL_MS);
+</script>
+</body>
+</html>

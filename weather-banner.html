@@ -1,0 +1,390 @@
+<!-- Sol Obscura · Weather Banner · OBS Browser Source · 1920×1080 -->
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="UTF-8">
+<title>Sol Obscura — Banner Meteo</title>
+<link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@300;400&family=Space+Grotesk:wght@400;500&family=Poppins:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --color-bg: #0A1A1F;
+    --color-solar-gold: #FFB81F;
+    --color-pale-gold: #FDDC91;
+    --color-text: #FCF7F7;
+    --color-divider: #656343;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    width: 100vw;
+    height: 100vh;
+    background: transparent;
+    display: flex;
+    justify-content: flex-end;
+    overflow: hidden;
+    color: var(--color-text);
+    font-family: 'Poppins', sans-serif;
+  }
+
+  .banner {
+    width: 420px;
+    height: 100vh;
+    background: rgba(10, 26, 31, 0.95);
+    border-left: 1px solid var(--color-divider);
+    padding: 18px 16px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .title {
+    min-height: 1.6em;
+    color: var(--color-pale-gold);
+    font-family: 'Urbanist', sans-serif;
+    font-size: 20px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .sections {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .section {
+    border: 1px solid rgba(101, 99, 67, 0.65);
+    border-radius: 9px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 110px;
+  }
+
+  .section.solar {
+    min-height: 170px;
+    justify-content: flex-start;
+  }
+
+  .label {
+    min-height: 1.4em;
+    color: var(--color-pale-gold);
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    opacity: 0.85;
+  }
+
+  .value {
+    margin-top: 2px;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 46px;
+    color: var(--color-solar-gold);
+    line-height: 1;
+  }
+
+  .unit-inline {
+    font-size: 22px;
+    color: var(--color-pale-gold);
+    opacity: 0.9;
+  }
+
+  .big-row {
+    margin-top: 4px;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 34px;
+    line-height: 1.1;
+    color: var(--color-text);
+  }
+
+  .metric {
+    margin-top: 3px;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 32px;
+    line-height: 1.1;
+    color: var(--color-text);
+  }
+
+  .metric-label {
+    display: inline-block;
+    min-width: 130px;
+    min-height: 1.2em;
+    margin-right: 8px;
+    color: var(--color-pale-gold);
+    opacity: 0.85;
+    font-size: 24px;
+    vertical-align: baseline;
+  }
+
+  .metric-label .lang-cycle span {
+    text-align: left;
+  }
+
+  .wind-row {
+    margin-top: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .wind-direction {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 30px;
+    line-height: 1;
+    color: var(--color-text);
+  }
+
+  .arrow {
+    width: 0;
+    height: 0;
+    border-left: 8px solid transparent;
+    border-right: 8px solid transparent;
+    border-bottom: 20px solid var(--color-text);
+    transform-origin: center 15px;
+    transition: transform 0.6s ease;
+  }
+
+  .spark-wrap {
+    margin-top: 8px;
+    border: 1px solid rgba(101, 99, 67, 0.45);
+    border-radius: 6px;
+    padding: 4px;
+  }
+
+  .spark {
+    width: 100%;
+    height: 72px;
+    display: block;
+  }
+
+  .updated {
+    min-height: 2em;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 14px;
+    color: var(--color-pale-gold);
+    opacity: 0.75;
+    border-top: 1px solid rgba(101, 99, 67, 0.65);
+    padding-top: 8px;
+  }
+
+  @keyframes lang-fade {
+    0%, 26% { opacity: 1; }
+    33%, 94% { opacity: 0; }
+    100% { opacity: 1; }
+  }
+
+  .lang-cycle {
+    position: relative;
+    display: block;
+    min-height: 1.4em;
+  }
+
+  .lang-cycle span {
+    position: absolute;
+    left: 0;
+    right: 0;
+    opacity: 0;
+    animation: lang-fade 30s infinite;
+  }
+
+  .lang-cycle span:nth-child(1) { animation-delay: 0s; }
+  .lang-cycle span:nth-child(2) { animation-delay: 10s; }
+  .lang-cycle span:nth-child(3) { animation-delay: 20s; }
+</style>
+</head>
+<body>
+<aside class="banner">
+  <div class="title">
+    <div class="lang-cycle">
+      <span>Atmosfera en viu</span>
+      <span>Atmosfera en vivo</span>
+      <span>Live atmosphere</span>
+    </div>
+  </div>
+
+  <div class="sections">
+    <section class="section solar">
+      <div class="label">
+        <div class="lang-cycle">
+          <span>Radiacio solar</span>
+          <span>Radiacion solar</span>
+          <span>Solar irradiance</span>
+        </div>
+      </div>
+      <div class="value"><span id="solarValue">—</span> <span class="unit-inline">W/m2</span></div>
+      <div class="spark-wrap"><canvas class="spark" id="solarSparkline" width="388" height="72"></canvas></div>
+    </section>
+
+    <section class="section">
+      <div class="label">
+        <div class="lang-cycle">
+          <span>Index UV</span>
+          <span>Indice UV</span>
+          <span>UV index</span>
+        </div>
+      </div>
+      <div class="big-row"><span id="uvValue">—</span> <span id="uvBand">—</span></div>
+    </section>
+
+    <section class="section">
+      <div class="label">
+        <div class="lang-cycle">
+          <span>Vent</span>
+          <span>Viento</span>
+          <span>Wind</span>
+        </div>
+      </div>
+      <div class="metric">
+        <span class="metric-label">
+          <div class="lang-cycle">
+            <span>Velocitat</span>
+            <span>Velocidad</span>
+            <span>Speed</span>
+          </div>
+        </span>
+        <span id="windSpeed">—</span> m/s
+      </div>
+      <div class="metric">
+        <span class="metric-label">
+          <div class="lang-cycle">
+            <span>Ratxa</span>
+            <span>Racha</span>
+            <span>Gust</span>
+          </div>
+        </span>
+        <span id="windGust">—</span> m/s
+      </div>
+      <div class="wind-row">
+        <div class="wind-direction"><span id="windDirection">—</span>° <span id="windCompass">—</span></div>
+        <div class="arrow" id="windArrow"></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="label">
+        <div class="lang-cycle">
+          <span>Pressio relativa</span>
+          <span>Presion relativa</span>
+          <span>Relative pressure</span>
+        </div>
+      </div>
+      <div class="big-row"><span id="pressureValue">—</span> hPa</div>
+    </section>
+
+    <section class="section">
+      <div class="label">
+        <div class="lang-cycle">
+          <span>Temperatura exterior</span>
+          <span>Temperatura exterior</span>
+          <span>Outdoor temperature</span>
+        </div>
+      </div>
+      <div class="big-row"><span id="temperatureValue">—</span> C</div>
+    </section>
+  </div>
+
+  <div class="updated" id="updatedText"></div>
+</aside>
+
+<script>
+  const LIVEDATA_URL = 'http://127.0.0.1:8787/weather';
+  const POLL_MS = 8000;
+  const SOLAR_HISTORY_MAX = 60;
+  const solarHistory = [];
+
+  function langCycleHTML(ca, es, en) { return '<div class="lang-cycle"><span>' + ca + '</span><span>' + es + '</span><span>' + en + '</span></div>'; }
+  function setLangCycle(id, key, ca, es, en) {
+    const element = document.getElementById(id);
+    if (element.dataset.key !== key) {
+      element.dataset.key = key;
+      element.innerHTML = langCycleHTML(ca, es, en);
+    }
+  }
+  function parseLeadingNumber(input) { const m = String(input || '').match(/-?\d+(\.\d+)?/); return m ? parseFloat(m[0]) : null; }
+  function getCommonValue(data, id) { const list = Array.isArray(data.common_list) ? data.common_list : []; const row = list.find((item) => item.id === id); return row ? parseLeadingNumber(row.val) : null; }
+  function getRelativePressure(data) { const wh25 = Array.isArray(data.wh25) ? data.wh25 : []; return wh25.length ? parseLeadingNumber(wh25[0].rel) : null; }
+  function degToCompass(degrees) { const points = ['N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE', 'S', 'SSW', 'SW', 'WSW', 'W', 'WNW', 'NW', 'NNW']; const d = ((degrees % 360) + 360) % 360; return points[Math.round(d / 22.5) % points.length]; }
+  function uvBand(index) {
+    if (index <= 2) return { ca: 'Baix', es: 'Bajo', en: 'Low' };
+    if (index <= 5) return { ca: 'Moderat', es: 'Moderado', en: 'Moderate' };
+    if (index <= 7) return { ca: 'Alt', es: 'Alto', en: 'High' };
+    if (index <= 10) return { ca: 'Molt alt', es: 'Muy alto', en: 'Very high' };
+    return { ca: 'Extrem', es: 'Extremo', en: 'Extreme' };
+  }
+  function setText(id, value, decimals) { document.getElementById(id).textContent = value === null || Number.isNaN(value) ? '—' : value.toFixed(decimals); }
+  function pushSolarSample(value) { solarHistory.push(Math.max(0, value)); if (solarHistory.length > SOLAR_HISTORY_MAX) solarHistory.shift(); }
+
+  function drawSparkline() {
+    const canvas = document.getElementById('solarSparkline');
+    const ctx = canvas.getContext('2d');
+    const w = canvas.width;
+    const h = canvas.height;
+    ctx.clearRect(0, 0, w, h);
+    if (solarHistory.length < 2) return;
+    const yMax = Math.max(1000, Math.ceil(Math.max(...solarHistory) * 1.1));
+    ctx.strokeStyle = '#FFB81F';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    solarHistory.forEach((value, index) => {
+      const x = (index / (solarHistory.length - 1)) * w;
+      const y = h - (value / yMax) * h;
+      if (index === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+  }
+
+  async function updateBanner() {
+    try {
+      const response = await fetch(LIVEDATA_URL, { cache: 'no-store' });
+      if (!response.ok) throw new Error('Request failed');
+      const data = await response.json();
+
+      const solar = getCommonValue(data, '0x15');
+      const uv = getCommonValue(data, '0x17');
+      const speed = getCommonValue(data, '0x0B');
+      const gust = getCommonValue(data, '0x0C');
+      const direction = getCommonValue(data, '0x0A');
+      const temperature = getCommonValue(data, '0x02');
+      const pressure = getRelativePressure(data);
+
+      document.getElementById('solarValue').textContent = solar === null ? '—' : Math.round(solar);
+      if (solar !== null) pushSolarSample(solar);
+      setText('uvValue', uv, 1);
+      if (uv === null) {
+        document.getElementById('uvBand').textContent = '—';
+      } else {
+        const band = uvBand(uv);
+        setLangCycle('uvBand', band.en, band.ca, band.es, band.en);
+      }
+      setText('windSpeed', speed, 1);
+      setText('windGust', gust, 1);
+      setText('temperatureValue', temperature, 1);
+      setText('pressureValue', pressure, 1);
+
+      if (direction === null) {
+        document.getElementById('windDirection').textContent = '—';
+        document.getElementById('windCompass').textContent = '—';
+      } else {
+        const deg = Math.round(direction);
+        document.getElementById('windDirection').textContent = deg;
+        document.getElementById('windCompass').textContent = degToCompass(deg);
+        document.getElementById('windArrow').style.transform = 'rotate(' + deg + 'deg)';
+      }
+
+      const now = new Date().toLocaleTimeString('en-GB', { hour12: false });
+      document.getElementById('updatedText').textContent = 'Actualitzat / Actualizado / Updated: ' + now;
+      drawSparkline();
+    } catch (error) {
+      document.getElementById('updatedText').textContent = 'Dades no disponibles / Datos no disponibles / Data unavailable';
+    }
+  }
+
+  updateBanner();
+  setInterval(updateBanner, POLL_MS);
+</script>
+</body>
+</html>

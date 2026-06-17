@@ -43,6 +43,13 @@ serve curiosity without competing with the sky.
   countdown-widget.html       # Countdown to totality — OBS top-right corner overlay
   NOAA-solar-wind-overlay.html # Live solar wind data — OBS bottom-third panel
   SDO.html                    # Auto-refreshing NASA SDO solar image — OBS corner widget
+  weather-solar.html          # Live solar irradiance panel (0x15)
+  weather-uv.html             # Live UV index panel (0x17)
+  weather-wind-speed.html     # Live wind speed panel (0x0B)
+  weather-wind-direction.html # Live wind direction panel (0x0A)
+  weather-pressure.html       # Live relative pressure panel (wh25.rel)
+  weather-solar-graph.html    # Live solar irradiance graph panel
+  weather-banner.html         # Right-edge combined weather banner
   [future widgets here]
 docs/
   sol-obscura-brand-reference.md
@@ -177,7 +184,7 @@ Each language phrase is a separate `<span>` stacked in the same position using `
 
 ## Live Data Sources
 
-All NOAA endpoints are free, public, no API key required.
+NOAA endpoints are free and public (no API key). Local weather data comes from the venue gateway.
 
 | Data                    | URL                                                                          |
 |-------------------------|------------------------------------------------------------------------------|
@@ -185,6 +192,8 @@ All NOAA endpoints are free, public, no API key required.
 | Solar wind Bz/Bt field  | https://services.swpc.noaa.gov/products/summary/solar-wind-mag-field.json   |
 | Geomagnetic K-index     | https://services.swpc.noaa.gov/products/noaa-scales.json                    |
 | Aurora forecast         | https://services.swpc.noaa.gov/json/ovation_aurora_latest.js                |
+| Local weather live feed | http://192.168.4.48/get_livedata_info                                       |
+| Local weather proxy     | http://127.0.0.1:8787/weather                                               |
 | SDO solar imagery       | https://sdo.gsfc.nasa.gov/assets/img/browse/                                |
 | ISS live feed           | https://www.youtube.com/watch?v=sWasdbDVNvc                                 |
 | Eclipse live stream     | https://www.youtube.com/watch?v=DtjbfQtqlsY                                 |
