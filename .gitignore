@@ -18,6 +18,10 @@ ehthumbs.db
 # Logs
 *.log
 
+# Python cache
+__pycache__/
+*.py[cod]
+
 # Environment / secrets
 .env
 .env.*

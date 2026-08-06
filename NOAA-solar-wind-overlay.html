@@ -223,7 +223,7 @@
 </div>
 
 <script>
-  const SOLAR_WIND_URL = 'https://services.swpc.noaa.gov/products/solar-wind/plasma-1-day.json';
+  const SOLAR_WIND_URL = 'https://services.swpc.noaa.gov/json/rtsw/rtsw_wind_1m.json';
 
   function langCycleHTML(ca, es, en) {
     return '<div class="lang-cycle">' +
@@ -267,11 +267,28 @@
     try {
       const res  = await fetch(SOLAR_WIND_URL);
       const data = await res.json();
-      const latest  = data[data.length - 1];
-      const density = parseFloat(latest[1]);
-      const speed   = Math.round(parseFloat(latest[2]));
-      const temp    = Math.round(parseFloat(latest[3]) / 1000);
-      const time    = latest[0];
+
+      // New NOAA RTSW format: array of objects, one per spacecraft per minute,
+      // sorted newest-first. Only one source is "active" (the one SWPC forecasters
+      // trust) at any given time_tag, so pick the most recent active, good-quality record.
+      const candidates = data.filter(d =>
+        d.active === true &&
+        d.proton_speed != null &&
+        d.proton_density != null &&
+        d.proton_temperature != null &&
+        d.overall_quality === 0
+      );
+
+      if (!candidates.length) throw new Error('No active solar wind record available');
+
+      const latest = candidates.reduce((a, b) =>
+        a.time_tag > b.time_tag ? a : b
+      );
+
+      const density = parseFloat(latest.proton_density);
+      const speed   = Math.round(parseFloat(latest.proton_speed));
+      const temp    = Math.round(parseFloat(latest.proton_temperature) / 1000);
+      const time    = latest.time_tag.replace('T', ' ');
 
       const speedEl = document.getElementById('speed');
       speedEl.textContent = speed;

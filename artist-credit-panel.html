@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<!--
+  Sol Obscura Science Dashboard — Artist Credit Panel
+  =====================================================
+  A quiet corner credit, not a call-to-action. Framed as a gallery placard
+  ("Creat per / Creado por"), not a "follow me" prompt, in keeping with the
+  Gifting principle. Add this Browser Source ONLY to the NIGHT_AMBIENT and
+  POST_ECLIPSE_REFLECTION scenes — never to AMBIENT_COSMOS, ECLIPSE_BUILD,
+  or TOTALITY, so it can never compete with the sky.
+
+  OBS Browser Source settings:
+    Width: 340  Height: 130
+    Position: bottom-right corner, 24px margin from each edge
+    "Shutdown source when not visible": ON (keeps it from ever
+      lingering into a scene it wasn't added to)
+
+  QR code points to https://www.instagram.com/rafterburn/ and is bundled
+  locally (assets/artist-credit-qr.png) so it works in Tier 2/3 offline
+  fallback with no internet dependency, consistent with the rest of the
+  dashboard's fallback strategy.
+-->
+<html lang="ca">
+<head>
+<meta charset="UTF-8">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400&family=Space+Grotesk:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --color-bg: #0A1A1F;
+    --color-solar-gold: #FFB81F;
+    --color-pale-gold: #FDDC91;
+    --color-text: #FCF7F7;
+    --color-panel: #1A4A4F;
+    --color-divider: #656343;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body {
+    width: 340px;
+    height: 130px;
+    background: transparent;
+    overflow: hidden;
+    font-family: 'Poppins', sans-serif;
+  }
+
+  .credit-panel {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    height: 100%;
+    padding: 14px 18px;
+    background: rgba(26, 74, 79, 0.72); /* --color-panel at low opacity */
+    border: 1px solid rgba(253, 220, 145, 0.25);
+    border-radius: 10px;
+    backdrop-filter: blur(2px);
+    opacity: 0;
+    animation: fade-in 3s ease-in forwards;
+  }
+
+  @keyframes fade-in {
+    to { opacity: 0.92; }
+  }
+
+  .qr-wrap {
+    flex: 0 0 auto;
+    width: 72px;
+    height: 72px;
+    border-radius: 6px;
+    overflow: hidden;
+    background: var(--color-bg);
+    border: 1px solid rgba(253, 220, 145, 0.3);
+  }
+
+  .qr-wrap img {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .credit-text {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+  }
+
+  .credit-label {
+    font-family: 'Poppins', sans-serif;
+    font-weight: 300;
+    font-size: 12px;
+    line-height: 1.3;
+    color: var(--color-pale-gold);
+    opacity: 0.85;
+  }
+
+  .credit-name {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 400;
+    font-size: 12px;
+    color: var(--color-pale-gold);
+    opacity: 0.75;
+    white-space: nowrap;
+  }
+
+  .credit-handle {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 600;
+    font-size: 20px;
+    color: var(--color-solar-gold);
+    white-space: nowrap;
+  }
+</style>
+</head>
+<body>
+  <div class="credit-panel">
+    <div class="qr-wrap">
+      <img src="./artist-credit-qr.png" alt="Instagram QR">
+    </div>
+    <div class="credit-text">
+      <span class="credit-label">Creat per / Creado por</span>
+      <span class="credit-handle">@rafterburn</span>
+      <span class="credit-name">Vinnie Rafter</span>
+    </div>
+  </div>
+</body>
+</html>
